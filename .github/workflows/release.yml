@@ -87,6 +87,30 @@ jobs:
           go-version: 'stable'
           cache: true
 
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ui_source/package-lock.json
+
+      - name: Install dashboard dependencies
+        run: npm ci
+        working-directory: ui_source
+
+      - name: Build dashboard assets
+        run: npm run build
+        working-directory: ui_source
+
+      - name: Verify committed dashboard assets
+        run: |
+          changes="$(git status --porcelain --untracked-files=all -- web/)"
+          if [[ -n "$changes" ]]; then
+            printf '%s\n' "$changes"
+            echo "::error::Dashboard assets differ from the release tag. Run npm ci and npm run build in ui_source, then commit the updated web/ assets."
+            exit 1
+          fi
+
       - name: 🔨 Compile Release Binaries
         env:
           VERSION: ${{ needs.detect.outputs.version }}
