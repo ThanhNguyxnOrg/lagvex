@@ -156,19 +156,33 @@ func (u *UIServer) setupRoutes() *http.ServeMux {
 	return mux
 }
 
-// Start listens on the specified address (e.g. "127.0.0.1:18888").
+// Start serves the dashboard on the specified loopback address.
 func (u *UIServer) Start(addr string) error {
-	mux := u.setupRoutes()
+	return u.StartWithAccess(addr, DashboardAccess{})
+}
 
-	u.server = &http.Server{
+// StartWithAccess serves the dashboard with the specified bind and authentication policy.
+func (u *UIServer) StartWithAccess(addr string, access DashboardAccess) error {
+	server, err := u.newHTTPServer(addr, access)
+	if err != nil {
+		return err
+	}
+	u.server = server
+	log.Printf("[Dashboard] Web Dashboard active at http://%s", server.Addr)
+	return server.ListenAndServe()
+}
+
+func (u *UIServer) newHTTPServer(addr string, access DashboardAccess) (*http.Server, error) {
+	addr, err := access.ListenAddress(addr)
+	if err != nil {
+		return nil, err
+	}
+	return &http.Server{
 		Addr:         addr,
-		Handler:      withLocalRequestGuard(mux),
+		Handler:      withDashboardToken(withLocalRequestGuard(u.setupRoutes()), access.Token),
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 10 * time.Second,
-	}
-
-	log.Printf("[Dashboard] Web Dashboard active at http://%s", addr)
-	return u.server.ListenAndServe()
+	}, nil
 }
 
 func (u *UIServer) handleStatus(w http.ResponseWriter, r *http.Request) {
