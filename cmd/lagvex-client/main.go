@@ -27,6 +27,7 @@ func main() {
 
 	profileFlag := flag.String("profiles", "", "Path to profiles.json")
 	httpFlag := flag.String("http", "127.0.0.1:18888", "HTTP address for Web UI Dashboard")
+	httpAllowRemoteFlag := flag.Bool("http-allow-remote", false, "Allow remote dashboard API access using a bearer token from LAGVEX_HTTP_TOKEN; use a trusted encrypted tunnel")
 	noBrowserFlag := flag.Bool("no-browser", false, "Do not auto-open browser on startup")
 	daemonFlag := flag.Bool("daemon", false, "Run Lagvex Client in background (detached from terminal)")
 	daemonShortFlag := flag.Bool("d", false, "Run Lagvex Client in background (alias for -daemon)")
@@ -46,6 +47,20 @@ func main() {
 		fmt.Printf("Lagvex Client v%s\n", version)
 		return
 	}
+
+	dashboardAccess := client.DashboardAccess{
+		AllowRemote: *httpAllowRemoteFlag,
+		Token:       os.Getenv("LAGVEX_HTTP_TOKEN"),
+	}
+	dashboardAddr := *httpFlag
+	if !*connectFlag {
+		var err error
+		dashboardAddr, err = dashboardAccess.ListenAddress(dashboardAddr)
+		if err != nil {
+			log.Fatalf("UI server failed: %v", err)
+		}
+	}
+	autoOpenDashboard := !*noBrowserFlag && dashboardAccess.Token == ""
 
 	// Detached background daemon mode
 	if *daemonFlag || *daemonShortFlag {
@@ -70,14 +85,14 @@ func main() {
 		return
 	}
 
-	// Single instance check: if an instance is already running on httpFlag, open UI and exit
-	if !*connectFlag {
+	// Only probe for an existing local dashboard when authentication is disabled.
+	if !*connectFlag && dashboardAccess.Token == "" {
 		checkClient := &http.Client{Timeout: 400 * time.Millisecond}
-		if resp, err := checkClient.Get(fmt.Sprintf("http://%s/api/status", *httpFlag)); err == nil {
+		if resp, err := checkClient.Get(fmt.Sprintf("http://%s/api/status", dashboardAddr)); err == nil {
 			_ = resp.Body.Close()
-			log.Printf("[Lagvex] Instance already running on http://%s. Opening dashboard...", *httpFlag)
-			if !*noBrowserFlag {
-				openDesktopWindow(fmt.Sprintf("http://%s", *httpFlag))
+			log.Printf("[Lagvex] Instance already running on http://%s. Opening dashboard...", dashboardAddr)
+			if autoOpenDashboard {
+				openDesktopWindow(fmt.Sprintf("http://%s", dashboardAddr))
 			}
 			return
 		}
@@ -151,20 +166,20 @@ func main() {
 	client.SetBuildVersion(version)
 	uiServer := client.NewUIServer(engine, pm, "")
 
-	if !*noBrowserFlag {
+	if autoOpenDashboard {
 		go func() {
 			time.Sleep(800 * time.Millisecond)
-			openDesktopWindow(fmt.Sprintf("http://%s", *httpFlag))
+			openDesktopWindow(fmt.Sprintf("http://%s", dashboardAddr))
 		}()
 	}
 
 	log.Printf("==================================================")
 	log.Printf("  Lagvex Gaming Latency Reducer v%s", version)
-	log.Printf("  Dashboard: http://%s", *httpFlag)
+	log.Printf("  Dashboard: http://%s", dashboardAddr)
 	log.Printf("  [Notice] Educational & network research use only.")
 	log.Printf("==================================================")
 
-	if err := uiServer.Start(*httpFlag); err != nil {
+	if err := uiServer.StartWithAccess(dashboardAddr, dashboardAccess); err != nil {
 		log.Fatalf("UI server failed: %v", err)
 	}
 }
