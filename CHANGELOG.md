@@ -601,3 +601,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - require a private Compose key ([8d697ed](https://github.com/ThanhNguyxnOrg/lagvex/commit/8d697edfc61180bb425fbfb72594be8e7e6b0274))
 
+## [1.10.2] - 2026-12-10
+
+### Other changes
+
+- Require authentication for remote dashboard binds (#19) ([49d250b](https://github.com/ThanhNguyxnOrg/lagvex/commit/49d250bede5e367edb1b0e6e029196f4fc9024b7))
+- Rebuild dashboard assets before packaging releases ([1ddd094](https://github.com/ThanhNguyxnOrg/lagvex/commit/1ddd09421bf3adfb6153afa28a4b729a111e4ecd))
+
