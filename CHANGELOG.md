@@ -608,3 +608,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require authentication for remote dashboard binds (#19) ([49d250b](https://github.com/ThanhNguyxnOrg/lagvex/commit/49d250bede5e367edb1b0e6e029196f4fc9024b7))
 - Rebuild dashboard assets before packaging releases ([1ddd094](https://github.com/ThanhNguyxnOrg/lagvex/commit/1ddd09421bf3adfb6153afa28a4b729a111e4ecd))
 
+## [1.10.3] - 2026-12-14
+
+### Other changes
+
+- chore(deps)(deps): bump the go-dependencies group with 2 updates (#22) ([bc0347d](https://github.com/ThanhNguyxnOrg/lagvex/commit/bc0347df5e51201393ac24e24d10ec2e36b3f8d5))
+
