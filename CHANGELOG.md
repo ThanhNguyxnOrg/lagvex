@@ -614,3 +614,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - chore(deps)(deps): bump the go-dependencies group with 2 updates (#22) ([bc0347d](https://github.com/ThanhNguyxnOrg/lagvex/commit/bc0347df5e51201393ac24e24d10ec2e36b3f8d5))
 
+## [1.10.4] - 2026-12-21
+
+### Other changes
+
+- chore(deps)(deps): bump golang.org/x/crypto (#24) ([fa3c093](https://github.com/ThanhNguyxnOrg/lagvex/commit/fa3c0932447ff0ef211581ec23e42a1809896dff))
+
